@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice AI POC</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card hero">
+      <h1>Voice AI POC</h1>
+      <p>UI → Voice Gateway → Preprocessing → VAD → ASR → AI → RabbitMQ → TTS</p>
+      <p class="danger">Execution disabled: this POC never calls business APIs.</p>
+    </section>
+
+    <section class="card grid">
+      <label>
+        User ID
+        <input id="userId" value="user_demo" />
+      </label>
+      <label>
+        Session ID optional
+        <input id="sessionId" placeholder="auto-generated" />
+      </label>
+      <label>
+        Mode
+        <select id="mode">
+          <option value="chat_only">chat_only</option>
+          <option value="detect_intent_only">detect_intent_only</option>
+        </select>
+      </label>
+      <label>
+        Mock transcript optional لو عايز تتخطى ASR
+        <input id="mockTranscript" placeholder="مثال: اعمل task لمراجعة invoice بكرة الساعة 10" />
+      </label>
+    </section>
+
+    <section class="card recorder">
+      <h2>Text Chat / Intent Test</h2>
+      <p class="hint">استخدم ده لو عايز تختبر Ollama AI وRabbitMQ من غير صوت.</p>
+      <textarea id="textMessage" rows="3" placeholder="مثال: اعمل task لمراجعة invoice بكرة الساعة 10"></textarea>
+      <button id="sendTextBtn">Send Text Message</button>
+    </section>
+
+    <section class="card recorder">
+      <h2>Voice Message</h2>
+      <button id="recordBtn">🎙️ Start Recording</button>
+      <button id="sendBtn" disabled>Send Audio</button>
+      <span id="status">Ready</span>
+      <audio id="preview" controls></audio>
+    </section>
+
+    <section class="card result">
+      <h2>Result</h2>
+      <div class="kv"><strong>Transcript:</strong> <span id="transcript">—</span></div>
+      <div class="kv"><strong>AI Reply:</strong> <span id="reply">—</span></div>
+      <div class="kv"><strong>Intent:</strong> <span id="intent">—</span></div>
+      <div class="kv"><strong>RabbitMQ:</strong> <span id="rabbit">—</span></div>
+      <div class="kv"><strong>TTS:</strong> <span id="tts">—</span></div>
+      <div class="kv"><strong>Timings:</strong> <span id="timings">—</span></div>
+      <label class="inline-check">
+        <input id="autoSpeak" type="checkbox" checked />
+        تشغيل الرد صوتيًا تلقائيًا
+      </label>
+      <label class="inline-check">
+        <input id="serverTts" type="checkbox" />
+        توليد ملف صوت من السيرفر
+      </label>
+      <audio id="ttsAudio" controls></audio>
+      <pre id="json"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

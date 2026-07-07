@@ -1,0 +1,49 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: voice-ai-poc-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: voice-ai-poc-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  voice-ai-service:
+    build: .
+    container_name: voice-ai-poc-service
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      OLLAMA_BASE_URL: http://ollama:11434
+      RABBITMQ_CONNECT_TIMEOUT_SECONDS: 3
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./storage:/app/storage
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+volumes:
+  ollama_data:
+  hf_cache:
